@@ -15,8 +15,8 @@ const tileTex=()=>tex(256,256,(g,w,h)=>{g.fillStyle='#dfe4e6';g.fillRect(0,0,w,h
 
 /* Vista: renderer, luce, trascinamento, disegna solo quando si vede */
 export class View{
-  constructor(el,{fov=24,pos,look,yaw=0,sway=.16,shadow=small()?1024:2048,radius=13}){
-    this.el=el;const r=this.r=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+  constructor(el,{fov=24,pos,look,yaw=0,sway=.16,aspect,shadow=small()?1024:2048,radius=13}){
+    this.el=el;this.aspect=aspect;const r=this.r=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
     r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;this.dirty=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.18;r.localClippingEnabled=true;
     r.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab';r.domElement.setAttribute('aria-hidden','true');el.append(r.domElement);
     this.S=new T.Scene();this.G=new T.Group();this.S.add(this.G);this.c=new T.PerspectiveCamera(fov,1,.5,200);this.pos=new T.Vector3(...pos);this.look=new T.Vector3(...look);this.fov=fov;
@@ -41,7 +41,7 @@ const slab=(w,d,r,h,mat)=>{const g=new T.ExtrudeGeometry(roundRect(w,d,r),{depth
 const ground=(G,y,o=.2)=>{const m=new T.Mesh(new T.PlaneGeometry(90,90),new T.ShadowMaterial({opacity:o}));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;G.add(m)};
 
 /* CASA. P va da 0 a 4: progetto, struttura, impianti, finiture. O va da 0 a 1: casa chiusa o aperta */
-export function buildHouse(V,{line='#2a2f35',crane=false,garden=true}={}){
+export function buildHouse(V,{line='#2a2f35',crane=false,garden=true,low=false}={}){
   const G=V.G,L=9,D=6.6,H=2.9,R=2.15,t=.3,items=[],roof=new T.Group();G.add(roof);
   V.dirty=true;const pB=new T.Plane(new T.Vector3(0,-1,0),0),pP=new T.Plane(new T.Vector3(0,-1,0),0),pF=new T.Plane(new T.Vector3(0,-1,0),20);
   const reg=(o,at,dur=.35,mode='drop',out=99)=>{items.push({o,at,dur,mode,out,y:o.position.y,s:o.scale.clone()});return o};
@@ -105,14 +105,14 @@ export function buildHouse(V,{line='#2a2f35',crane=false,garden=true}={}){
    tree(6.2,3.6,.95,3.55);tree(-6.2,4,.8,3.62);tree(6.1,-3.9,1.2,3.5);const hd=M('#7d9753',{flatShading:true});for(let i=0;i<4;i++)for(const s of[-1,1])reg(mesh(new T.IcosahedronGeometry(.42,1),hd,s*(1.5+i*.72),-.05,D/2+.85),3.6+i*.03,.15,'pop')}
   /* gru */
   let jib,cab,load;if(crane){const y=M('#ffc61a',{roughness:.5}),g=grp(-6.1,-.3,-4.4);box(1.8,.4,1.8,M('#8d9296'),0,.2,0,g);const truss=(n,st,w,p,ax)=>{for(let i=0;i<n;i++)for(const a of[-1,1])for(const b of[-1,1]){const o=box(.07,st,.07,y,a*w,i*st+st/2,b*w,p);if(b>0){const e=box(.04,Math.hypot(st,2*w),.04,y,0,i*st+st/2,a*w,p);e.rotation.z=(i%2?1:-1)*Math.atan2(2*w,st);const f=box(.04,Math.hypot(st,2*w),.04,y,a*w,i*st+st/2,0,p);f.rotation.x=(i%2?1:-1)*Math.atan2(2*w,st)}}};
-   truss(12,.8,.3,g);fuse(g);jib=grp(0,9.7,0,g);box(.9,.6,.9,y,0,.2,0,jib);box(.6,.75,.6,M('#cfe3ee',{roughness:.2}),.1,-.1,.75,jib);const j=grp(0,.55,0,jib);j.rotation.z=-Math.PI/2;truss(11,.8,.22,j);fuse(j);const cj=grp(0,.55,0,jib);cj.rotation.z=Math.PI/2;truss(3,.8,.22,cj);fuse(cj);box(.8,1,.7,M('#2b2d30'),-2.2,.1,0,jib);box(.12,1.8,.12,y,0,1.3,0,jib);const rope=(x)=>{const l=Math.hypot(x,1.3),o=box(l,.03,.03,dk,x/2,1.5,0,jib);o.rotation.z=-Math.atan2(1.3,x);if(x<0)o.rotation.z=Math.atan2(1.3,-x)};rope(6.6);rope(-2.3);
+   truss(low?10:12,.8,.3,g);fuse(g);jib=grp(0,low?8.1:9.7,0,g);box(.9,.6,.9,y,0,.2,0,jib);box(.6,.75,.6,M('#cfe3ee',{roughness:.2}),.1,-.1,.75,jib);const j=grp(0,.55,0,jib);j.rotation.z=-Math.PI/2;truss(11,.8,.22,j);fuse(j);const cj=grp(0,.55,0,jib);cj.rotation.z=Math.PI/2;truss(3,.8,.22,cj);fuse(cj);box(.8,1,.7,M('#2b2d30'),-2.2,.1,0,jib);box(.12,1.8,.12,y,0,1.3,0,jib);const rope=(x)=>{const l=Math.hypot(x,1.3),o=box(l,.03,.03,dk,x/2,1.5,0,jib);o.rotation.z=-Math.atan2(1.3,x);if(x<0)o.rotation.z=Math.atan2(1.3,-x)};rope(6.6);rope(-2.3);
    cab=grp(6.6,.3,0,jib);const rp=box(.03,1,.03,dk,0,-.5,0,cab);load=grp(0,-3,0,cab);box(1.2,.12,.9,oa,0,-.95,0,load);for(let i=0;i<4;i++)for(let k=0;k<5;k++)box(.21,.17,.8,M(['#c9653f','#bb5836','#d5774f'][(i+k)%3]),-.46+k*.23,-.78+i*.18,0,load);for(const a of[-1,1]){const o=box(.03,1.15,.03,dk,a*.28,.32,0,load);o.rotation.z=a*.5}fuse(load);load.rope=rp;const base=g;g.traverse(o=>o.castShadow=false);reg(base,.75,.45,'rise')}
   const dm=new T.Object3D();let lastP=-1,lastO=-1;
   const api={P:0,O:0,tP:0,tO:0,set(P,O){
     if(P!==lastP){pB.constant=P<1?-1:clamp((P-1)/.62)*(H+R+.3)+.001;pP.constant=P<3?-1:clamp((P-3.02)/.45)*(H+R+.3);lineM.opacity=clamp(P/.5)*clamp(1.9-P*.9,0,1);lines.visible=lineM.opacity>.01;lines.scale.y=Math.max(.001,ease(clamp(P/.7)));
       for(const i of items){const k=clamp((P-i.at)/i.dur),q=1-clamp((P-i.out)/.2),v=ease(k);i.o.visible=k>0&&q>0;if(!i.o.visible)continue;if(i.mode==='drop')i.o.position.y=i.y+(1-v)*3.2;const s=Math.max(.001,(i.mode==='drop'?clamp(k*4):v)*q);if(i.mode==='rise'){i.o.scale.y=i.s.y*s;if(i.o.isMesh)i.o.position.y=i.y*s}else if(i.mode==='grow')i.o.scale.x=s;else i.o.scale.setScalar(s)}
       if(P>2.95||lastP>2.95||lastP<0)for(const{im,a}of inst){im.visible=P>3;if(im.visible){a.forEach((u,n)=>{const k=clamp((P-u.at)/.2),v=ease(k);dm.position.set(u.x,u.y+(1-v)*4,u.z);dm.scale.setScalar(k>0?1:.0001);dm.updateMatrix();im.setMatrixAt(n,dm.matrix)});im.instanceMatrix.needsUpdate=true}}lastP=P}
-    if(O!==lastO){const v=soft(O);roof.position.y=v*3.7;pF.constant=v>0?(H+.2)*(1-v)+.42*v:20;lastO=O}this.P=P;this.O=O},
+    if(O!==lastO){const v=soft(O);roof.position.y=v*(low?2.7:3.7);pF.constant=v>0?(H+.2)*(1-v)+.42*v:20;lastO=O}this.P=P;this.O=O},
   };
   V.ticks.push((t)=>{const dt=Math.min(.05,t-(api.t||t));api.t=t;let p=api.P,o=api.O;if(calm){p=api.tP;o=api.tO}else{const v=dt*(api.speed||.8);p+=clamp(api.tP-p,-v*1.6,v);o+=clamp(api.tO-o,-dt/1.3,dt/1.3)}V.busy=p!==api.P||o!==api.O;if(V.busy)V.dirty=true;api.set(p,o);
     if(jib){jib.rotation.y=-.62+Math.sin(t*.28)*.3*(calm?0:1)+soft(o)*1.5;const l=2.6+Math.sin(t*.45)*.7*(calm?0:1);load.position.y=-l;load.rope.scale.y=l-.9;load.rope.position.y=-(l-.9)/2;load.rotation.y=Math.sin(t*.6)*.25}});
