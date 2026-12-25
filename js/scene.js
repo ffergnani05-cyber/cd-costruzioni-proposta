@@ -100,12 +100,12 @@ export function buildHouse(V,{line='#2a2f35',crane=false,garden=true,low=false}=
   {const y=M('#ffc61a',{roughness:.5}),pk=M('#b98b53');const g=grp(L/2+.95);for(const x of[-.4,.4])for(const z of[-2.8,0,2.8])cyl(.05,5,y,x,2.4,z,g);for(const h of[1.6,3.3]){box(.85,.07,6,pk,0,h,0,g);for(const e of[.5,1])box(.045,.045,5.7,y,.4,h+e,0,g)}fuse(g);reg(g,1.15,.35,'rise',3.3)}
   reg(box(1,.8,.42,M('#eef0f0'),-L/2-.35,.25,-2),3.6,.2,'pop').rotation.y=Math.PI/2;
   /* giardino */
-  if(garden){const pv=M('#dcd9d1');for(let i=0;i<4;i++)reg(box(1.5,.08,.55,pv,0,-.29,D/2+1.15+i*.68),3.5+i*.04,.15,'pop');
+  if(garden){const pv=M('#dcd9d1');for(let i=0;i<3;i++)reg(box(1.5,.08,.5,pv,0,-.29,D/2+1.12+i*.6),3.5+i*.04,.15,'pop');
    const tree=(x,z,k,at)=>{const g=grp(x,-.3,z);cyl(.13*k,1.5*k,M('#7b5a3c'),0,.75*k,0,g,.09*k);const gs=['#7f9a56','#8fab62','#6f8a4a'];for(const[a,b,c,r]of[[0,2.2,0,1],[.55,1.75,.25,.7],[-.5,1.8,-.2,.75],[.05,1.75,-.55,.65]])mesh(new T.IcosahedronGeometry(r*k,1),M(gs[Math.floor(rnd(0,3))],{flatShading:true}),a*k,b*k,c*k,g);fuse(g);reg(g,at,.3,'pop')};
    tree(6.2,3.6,.95,3.55);tree(-6.2,4,.8,3.62);tree(6.1,-3.9,1.2,3.5);const hd=M('#7d9753',{flatShading:true});for(let i=0;i<4;i++)for(const s of[-1,1])reg(mesh(new T.IcosahedronGeometry(.42,1),hd,s*(1.5+i*.72),-.05,D/2+.85),3.6+i*.03,.15,'pop')}
   /* gru */
   let jib,cab,load;if(crane){const y=M('#ffc61a',{roughness:.5}),g=grp(-6.1,-.3,-4.4);box(1.8,.4,1.8,M('#8d9296'),0,.2,0,g);const truss=(n,st,w,p,ax)=>{for(let i=0;i<n;i++)for(const a of[-1,1])for(const b of[-1,1]){const o=box(.07,st,.07,y,a*w,i*st+st/2,b*w,p);if(b>0){const e=box(.04,Math.hypot(st,2*w),.04,y,0,i*st+st/2,a*w,p);e.rotation.z=(i%2?1:-1)*Math.atan2(2*w,st);const f=box(.04,Math.hypot(st,2*w),.04,y,a*w,i*st+st/2,0,p);f.rotation.x=(i%2?1:-1)*Math.atan2(2*w,st)}}};
-   truss(low?10:12,.8,.3,g);fuse(g);jib=grp(0,low?8.1:9.7,0,g);box(.9,.6,.9,y,0,.2,0,jib);box(.6,.75,.6,M('#cfe3ee',{roughness:.2}),.1,-.1,.75,jib);const j=grp(0,.55,0,jib);j.rotation.z=-Math.PI/2;truss(11,.8,.22,j);fuse(j);const cj=grp(0,.55,0,jib);cj.rotation.z=Math.PI/2;truss(3,.8,.22,cj);fuse(cj);box(.8,1,.7,M('#2b2d30'),-2.2,.1,0,jib);box(.12,1.8,.12,y,0,1.3,0,jib);const rope=(x)=>{const l=Math.hypot(x,1.3),o=box(l,.03,.03,dk,x/2,1.5,0,jib);o.rotation.z=-Math.atan2(1.3,x);if(x<0)o.rotation.z=Math.atan2(1.3,-x)};rope(6.6);rope(-2.3);
+   truss(low?10:12,.8,.3,g);fuse(g);jib=grp(0,low?8.1:9.7,0,g);box(.9,.6,.9,y,0,.2,0,jib);box(.6,.75,.6,M('#cfe3ee',{roughness:.2}),.1,-.1,.75,jib);const j=grp(0,.55,0,jib);j.rotation.z=-Math.PI/2;truss(11,.8,.22,j);fuse(j);const cj=grp(0,.55,0,jib);cj.rotation.z=Math.PI/2;truss(3,.8,.22,cj);fuse(cj);box(.8,1,.7,M('#2b2d30'),-2.2,.1,0,jib);const mh=low?.55:1.3;box(.12,mh+.5,.12,y,0,.65+mh/2,0,jib);const rope=(x)=>{const l=Math.hypot(x,mh),o=box(l,.03,.03,dk,x/2,.85+mh/2,0,jib);o.rotation.z=-Math.atan2(mh,x);if(x<0)o.rotation.z=Math.atan2(mh,-x)};rope(6.6);rope(-2.3);
    cab=grp(6.6,.3,0,jib);const rp=box(.03,1,.03,dk,0,-.5,0,cab);load=grp(0,-3,0,cab);box(1.2,.12,.9,oa,0,-.95,0,load);for(let i=0;i<4;i++)for(let k=0;k<5;k++)box(.21,.17,.8,M(['#c9653f','#bb5836','#d5774f'][(i+k)%3]),-.46+k*.23,-.78+i*.18,0,load);for(const a of[-1,1]){const o=box(.03,1.15,.03,dk,a*.28,.32,0,load);o.rotation.z=a*.5}fuse(load);load.rope=rp;const base=g;g.traverse(o=>o.castShadow=false);reg(base,.75,.45,'rise')}
   const dm=new T.Object3D();let lastP=-1,lastO=-1;
   const api={P:0,O:0,tP:0,tO:0,set(P,O){
@@ -115,7 +115,7 @@ export function buildHouse(V,{line='#2a2f35',crane=false,garden=true,low=false}=
     if(O!==lastO){const v=soft(O);roof.position.y=v*(low?2.7:3.7);pF.constant=v>0?(H+.2)*(1-v)+.42*v:20;lastO=O}this.P=P;this.O=O},
   };
   V.ticks.push((t)=>{const dt=Math.min(.05,t-(api.t||t));api.t=t;let p=api.P,o=api.O;if(calm){p=api.tP;o=api.tO}else{const v=dt*(api.speed||.8);p+=clamp(api.tP-p,-v*1.6,v);o+=clamp(api.tO-o,-dt/1.3,dt/1.3)}V.busy=p!==api.P||o!==api.O;if(V.busy)V.dirty=true;api.set(p,o);
-    if(jib){jib.rotation.y=-.62+Math.sin(t*.28)*.3*(calm?0:1)+soft(o)*1.5;const l=2.6+Math.sin(t*.45)*.7*(calm?0:1);load.position.y=-l;load.rope.scale.y=l-.9;load.rope.position.y=-(l-.9)/2;load.rotation.y=Math.sin(t*.6)*.25}});
+    if(jib){jib.rotation.y=-1.69+Math.sin(t*.28)*.14*(calm?0:1);const l=2.6+Math.sin(t*.45)*.7*(calm?0:1);load.position.y=-l;load.rope.scale.y=l-.9;load.rope.position.y=-(l-.9)/2;load.rotation.y=Math.sin(t*.6)*.25}});
   api.set(0,0);return api}
 
 /* APPARTAMENTI: coordinate rilevate dalle planimetrie dei volantini (px), k = px per metro */
